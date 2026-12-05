@@ -896,7 +896,7 @@ h3 {
 /* Footer */
 .site-footer {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 1.6rem 0 2.2rem;
+  padding: 1.6rem 0 5.5rem;
   text-align: center;
   font-size: 0.88rem;
   color: var(--text-muted);
@@ -904,6 +904,108 @@ h3 {
 
 .site-footer p {
   margin: 0;
+}
+
+/* Floating Music Dock */
+.music-dock {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(11, 22, 18, 0.88);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-lg);
+  max-width: calc(100vw - 2rem);
+}
+
+.music-play-btn {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.music-play-btn:hover {
+  transform: scale(1.06);
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+}
+
+.music-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 118px;
+}
+
+.music-kicker {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--gold);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.music-track-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+
+.music-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.music-icon-btn {
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.music-icon-btn:hover {
+  border-color: var(--border-strong);
+  background: rgba(228, 190, 115, 0.15);
+}
+
+.music-volume {
+  width: 68px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .music-dock {
+    left: 1rem;
+    right: 1rem;
+    justify-content: space-between;
+  }
+
+  .music-volume {
+    display: none;
+  }
 }
 
 /* Lightbox */

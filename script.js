@@ -49,28 +49,33 @@
     applyTheme(currentThemeIndex);
   });
 
-  // --- Synthesized Holiday Chimes (Web Audio) ---
+  // --- Shared Web Audio & Holiday Chimes ---
   const chimeToggle = document.getElementById("chime-toggle");
   const chimeLabel = document.getElementById("chime-toggle-label");
   let chimesEnabled = false;
   let audioCtx = null;
 
-  function playHolidayChime(notes = [523.25, 659.25, 783.99, 1046.5]) {
-    if (!chimesEnabled) return;
+  function ensureAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-
+    if (!AudioContextClass) return null;
     if (!audioCtx) {
       audioCtx = new AudioContextClass();
     }
     if (audioCtx.state === "suspended") {
       audioCtx.resume();
     }
+    return audioCtx;
+  }
 
-    const now = audioCtx.currentTime;
+  function playHolidayChime(notes = [523.25, 659.25, 783.99, 1046.5]) {
+    if (!chimesEnabled) return;
+    const ctxAudio = ensureAudioContext();
+    if (!ctxAudio) return;
+
+    const now = ctxAudio.currentTime;
     notes.forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
       const start = now + idx * 0.11;
 
       osc.type = "sine";
@@ -81,7 +86,7 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.75);
 
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(ctxAudio.destination);
       osc.start(start);
       osc.stop(start + 0.8);
     });
@@ -654,4 +659,246 @@
       closeLightbox();
     }
   });
+
+  // --- Royalty-Free Public Domain Holiday Music Player ---
+  const musicToggle = document.getElementById("music-toggle");
+  const musicToggleLabel = document.getElementById("music-toggle-label");
+  const musicPlayBtn = document.getElementById("music-play-btn");
+  const musicTrackTitle = document.getElementById("music-track-title");
+  const musicPrevBtn = document.getElementById("music-prev-btn");
+  const musicNextBtn = document.getElementById("music-next-btn");
+  const musicVolumeInput = document.getElementById("music-volume");
+
+  const CHORD_C = [48, 52, 55];
+  const CHORD_F = [45, 48, 53];
+  const CHORD_G7 = [47, 53, 55];
+  const CHORD_G = [43, 47, 50];
+  const CHORD_AM = [45, 48, 52];
+  const CHORD_D7 = [50, 54, 57];
+
+  const HOLIDAY_TRACKS = [
+    {
+      title: "Silent Night",
+      bpm: 84,
+      notes: [
+        [79, 1.5, CHORD_C], [81, 0.5], [79, 1], [76, 3, CHORD_C],
+        [79, 1.5, CHORD_C], [81, 0.5], [79, 1], [76, 3, CHORD_C],
+        [86, 2, CHORD_G7], [86, 1], [83, 3, CHORD_G7],
+        [84, 2, CHORD_C], [84, 1], [79, 3, CHORD_C],
+        [81, 2, CHORD_F], [81, 1], [84, 1.5, CHORD_F], [83, 0.5], [81, 1],
+        [79, 1.5, CHORD_C], [81, 0.5], [79, 1], [76, 3, CHORD_C],
+        [81, 2, CHORD_F], [81, 1], [84, 1.5, CHORD_F], [83, 0.5], [81, 1],
+        [79, 1.5, CHORD_C], [81, 0.5], [79, 1], [76, 3, CHORD_C],
+        [86, 2, CHORD_G7], [86, 1], [89, 1.5, CHORD_G7], [86, 0.5], [83, 1],
+        [84, 3, CHORD_C], [88, 3, CHORD_C],
+        [84, 1.5, CHORD_G7], [79, 0.5], [76, 1], [79, 1.5, CHORD_G7], [77, 0.5], [74, 1],
+        [72, 4, CHORD_C]
+      ]
+    },
+    {
+      title: "We Wish You a Merry Christmas",
+      bpm: 122,
+      notes: [
+        [67, 1, CHORD_G],
+        [72, 1, CHORD_C], [72, 0.5], [74, 0.5], [72, 0.5], [71, 0.5],
+        [69, 1, CHORD_AM], [69, 1], [69, 1],
+        [74, 1, CHORD_D7], [74, 0.5], [76, 0.5], [74, 0.5], [72, 0.5],
+        [71, 1, CHORD_G], [67, 1], [67, 1],
+        [76, 1, CHORD_C], [76, 0.5], [77, 0.5], [76, 0.5], [74, 0.5],
+        [72, 1, CHORD_F], [69, 1], [67, 0.5], [67, 0.5],
+        [69, 1, CHORD_G7], [74, 1], [71, 1],
+        [72, 2, CHORD_C], [67, 1],
+        [72, 1, CHORD_C], [72, 1], [72, 1],
+        [71, 2, CHORD_G], [71, 1],
+        [72, 1, CHORD_F], [71, 1], [69, 1],
+        [67, 2, CHORD_G], [74, 1],
+        [76, 1, CHORD_C], [74, 1], [72, 1],
+        [79, 1, CHORD_G7], [67, 1], [67, 0.5], [67, 0.5],
+        [69, 1, CHORD_F], [74, 1], [71, 1],
+        [72, 3, CHORD_C]
+      ]
+    },
+    {
+      title: "Jingle Bells",
+      bpm: 128,
+      notes: [
+        [76, 1, CHORD_C], [76, 1], [76, 2],
+        [76, 1, CHORD_C], [76, 1], [76, 2],
+        [76, 1, CHORD_C], [79, 1], [72, 1.5], [74, 0.5],
+        [76, 4, CHORD_C],
+        [77, 1, CHORD_F], [77, 1], [77, 1.5], [77, 0.5],
+        [77, 1, CHORD_C], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
+        [76, 1, CHORD_D7], [74, 1], [74, 1], [76, 1],
+        [74, 2, CHORD_G7], [79, 2],
+        [76, 1, CHORD_C], [76, 1], [76, 2],
+        [76, 1, CHORD_C], [76, 1], [76, 2],
+        [76, 1, CHORD_C], [79, 1], [72, 1.5], [74, 0.5],
+        [76, 4, CHORD_C],
+        [77, 1, CHORD_F], [77, 1], [77, 1.5], [77, 0.5],
+        [77, 1, CHORD_C], [76, 1], [76, 1], [76, 0.5], [76, 0.5],
+        [79, 1, CHORD_G7], [79, 1], [77, 1], [74, 1],
+        [72, 4, CHORD_C]
+      ]
+    }
+  ];
+
+  let currentTrackIndex = 0;
+  let isMusicPlaying = false;
+  let musicTimer = null;
+  let musicMasterGain = null;
+  let musicFilter = null;
+  let noteStepIndex = 0;
+  let nextNoteTime = 0;
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function ensureMusicBus() {
+    const ctxAudio = ensureAudioContext();
+    if (!ctxAudio) return null;
+    if (!musicMasterGain) {
+      musicMasterGain = ctxAudio.createGain();
+      musicFilter = ctxAudio.createBiquadFilter();
+      musicFilter.type = "lowpass";
+      musicFilter.frequency.value = 2300;
+      musicMasterGain.gain.value = Number(musicVolumeInput.value) / 100 * 0.45;
+      musicFilter.connect(musicMasterGain);
+      musicMasterGain.connect(ctxAudio.destination);
+    }
+    return ctxAudio;
+  }
+
+  function triggerMusicBoxNote(ctxAudio, midi, startTime, durationSec, chord) {
+    const freq = midiToFreq(midi);
+
+    // Primary celesta / music-box tone
+    const osc1 = ctxAudio.createOscillator();
+    const osc2 = ctxAudio.createOscillator();
+    const noteGain = ctxAudio.createGain();
+
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(freq, startTime);
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+    const harmonicGain = ctxAudio.createGain();
+    harmonicGain.gain.setValueAtTime(0.14, startTime);
+    osc2.connect(harmonicGain);
+    harmonicGain.connect(noteGain);
+    osc1.connect(noteGain);
+
+    noteGain.gain.setValueAtTime(0.0001, startTime);
+    noteGain.gain.linearRampToValueAtTime(0.28, startTime + 0.015);
+    noteGain.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.max(0.45, durationSec * 1.15));
+
+    noteGain.connect(musicFilter);
+    osc1.start(startTime);
+    osc2.start(startTime);
+    const stopAt = startTime + Math.max(0.5, durationSec * 1.2);
+    osc1.stop(stopAt);
+    osc2.stop(stopAt);
+
+    // Warm accompanying chord pad when marked
+    if (chord) {
+      chord.forEach((chordMidi) => {
+        const padOsc = ctxAudio.createOscillator();
+        const padGain = ctxAudio.createGain();
+        padOsc.type = "sine";
+        padOsc.frequency.setValueAtTime(midiToFreq(chordMidi), startTime);
+
+        padGain.gain.setValueAtTime(0.0001, startTime);
+        padGain.gain.linearRampToValueAtTime(0.065, startTime + 0.08);
+        padGain.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.max(1.2, durationSec * 1.8));
+
+        padOsc.connect(padGain);
+        padGain.connect(musicFilter);
+        padOsc.start(startTime);
+        padOsc.stop(startTime + Math.max(1.25, durationSec * 1.85));
+      });
+    }
+  }
+
+  function scheduleMusic() {
+    if (!isMusicPlaying || !audioCtx) return;
+    const track = HOLIDAY_TRACKS[currentTrackIndex];
+    const secPerBeat = 60 / track.bpm;
+
+    while (nextNoteTime < audioCtx.currentTime + 0.35) {
+      const [midi, beats, chord] = track.notes[noteStepIndex];
+      const durSec = beats * secPerBeat;
+      triggerMusicBoxNote(audioCtx, midi, nextNoteTime, durSec, chord);
+      nextNoteTime += durSec;
+      noteStepIndex = (noteStepIndex + 1) % track.notes.length;
+    }
+  }
+
+  function syncMusicUI() {
+    const track = HOLIDAY_TRACKS[currentTrackIndex];
+    musicTrackTitle.textContent = track.title;
+    musicToggle.setAttribute("aria-pressed", String(isMusicPlaying));
+    musicToggleLabel.textContent = isMusicPlaying ? "Music: On" : "Music: Off";
+    musicPlayBtn.innerHTML = isMusicPlaying ? "&#10074;&#10074;" : "&#9654;";
+    musicPlayBtn.setAttribute("aria-label", isMusicPlaying ? "Pause music" : "Play music");
+  }
+
+  function startMusic() {
+    const ctxAudio = ensureMusicBus();
+    if (!ctxAudio) return;
+    musicMasterGain.gain.setTargetAtTime(
+      (Number(musicVolumeInput.value) / 100) * 0.45,
+      ctxAudio.currentTime,
+      0.04
+    );
+    isMusicPlaying = true;
+    noteStepIndex = 0;
+    nextNoteTime = ctxAudio.currentTime + 0.06;
+    clearInterval(musicTimer);
+    scheduleMusic();
+    musicTimer = setInterval(scheduleMusic, 90);
+    syncMusicUI();
+  }
+
+  function stopMusic() {
+    isMusicPlaying = false;
+    clearInterval(musicTimer);
+    musicTimer = null;
+    if (musicMasterGain && audioCtx) {
+      musicMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+    }
+    syncMusicUI();
+  }
+
+  function toggleMusic() {
+    if (isMusicPlaying) {
+      stopMusic();
+    } else {
+      startMusic();
+    }
+  }
+
+  function switchTrack(delta) {
+    currentTrackIndex = (currentTrackIndex + delta + HOLIDAY_TRACKS.length) % HOLIDAY_TRACKS.length;
+    if (isMusicPlaying) {
+      startMusic();
+    } else {
+      syncMusicUI();
+    }
+  }
+
+  musicToggle.addEventListener("click", toggleMusic);
+  musicPlayBtn.addEventListener("click", toggleMusic);
+  musicPrevBtn.addEventListener("click", () => switchTrack(-1));
+  musicNextBtn.addEventListener("click", () => switchTrack(1));
+  musicVolumeInput.addEventListener("input", () => {
+    if (musicMasterGain && audioCtx && isMusicPlaying) {
+      musicMasterGain.gain.setTargetAtTime(
+        (Number(musicVolumeInput.value) / 100) * 0.45,
+        audioCtx.currentTime,
+        0.03
+      );
+    }
+  });
+
+  syncMusicUI();
 })();

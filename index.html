@@ -53,6 +53,10 @@
       </nav>
 
       <div class="topbar-actions">
+        <button id="music-toggle" class="pill-btn" type="button" aria-pressed="false" title="Play royalty-free Christmas music">
+          <span aria-hidden="true">&#127925;</span>
+          <span id="music-toggle-label">Music: Off</span>
+        </button>
         <button id="theme-toggle" class="pill-btn" type="button" title="Switch color theme">
           <span aria-hidden="true">&#127912;</span>
           <span id="theme-toggle-label">Evergreen</span>
@@ -379,6 +383,34 @@
       <p>I&rsquo;m Back &middot; Welcome to My Prime December &middot; Happy Christmas 2026</p>
     </div>
   </footer>
+
+  <aside class="music-dock" aria-label="Royalty-free Christmas music player">
+    <button id="music-play-btn" class="music-play-btn" type="button" aria-label="Play music">
+      &#9654;
+    </button>
+    <div class="music-info">
+      <span class="music-kicker">Royalty-Free Carols</span>
+      <span id="music-track-title" class="music-track-title">Silent Night</span>
+    </div>
+    <div class="music-controls">
+      <button id="music-prev-btn" class="music-icon-btn" type="button" aria-label="Previous track">
+        &#9664;&#9664;
+      </button>
+      <button id="music-next-btn" class="music-icon-btn" type="button" aria-label="Next track">
+        &#9654;&#9654;
+      </button>
+      <label for="music-volume" class="sr-only">Music volume</label>
+      <input
+        id="music-volume"
+        class="music-volume"
+        type="range"
+        min="0"
+        max="100"
+        value="45"
+        title="Music volume"
+      />
+    </div>
+  </aside>
 
   <div id="lightbox" class="lightbox" hidden aria-modal="true" role="dialog" aria-labelledby="lightbox-title">
     <div class="lightbox-backdrop" data-close-lightbox></div>
