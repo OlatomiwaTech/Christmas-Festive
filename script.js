@@ -1,4 +1,101 @@
 (() => {
+  const STORAGE_KEYS = {
+    theme: "primeDec_theme",
+    bucket: "primeDec_bucketList",
+    adventOpened: "primeDec_adventOpened",
+    wishes: "primeDec_wishes"
+  };
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore storage quota errors in private browsing
+    }
+  }
+
+  // --- Theme Switcher ---
+  const THEMES = [
+    { id: "evergreen", label: "Evergreen" },
+    { id: "midnight", label: "Midnight" },
+    { id: "hearth", label: "Hearth" }
+  ];
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeLabel = document.getElementById("theme-toggle-label");
+  let currentThemeIndex = Math.max(
+    0,
+    THEMES.findIndex((t) => t.id === (loadJSON(STORAGE_KEYS.theme, "evergreen") || "evergreen"))
+  );
+
+  function applyTheme(index) {
+    const theme = THEMES[index % THEMES.length];
+    document.documentElement.setAttribute("data-theme", theme.id);
+    themeLabel.textContent = theme.label;
+    saveJSON(STORAGE_KEYS.theme, theme.id);
+  }
+
+  applyTheme(currentThemeIndex);
+  themeToggle.addEventListener("click", () => {
+    currentThemeIndex = (currentThemeIndex + 1) % THEMES.length;
+    applyTheme(currentThemeIndex);
+  });
+
+  // --- Synthesized Holiday Chimes (Web Audio) ---
+  const chimeToggle = document.getElementById("chime-toggle");
+  const chimeLabel = document.getElementById("chime-toggle-label");
+  let chimesEnabled = false;
+  let audioCtx = null;
+
+  function playHolidayChime(notes = [523.25, 659.25, 783.99, 1046.5]) {
+    if (!chimesEnabled) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+
+    const now = audioCtx.currentTime;
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const start = now + idx * 0.11;
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.08, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.75);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.8);
+    });
+  }
+
+  chimeToggle.addEventListener("click", () => {
+    chimesEnabled = !chimesEnabled;
+    chimeToggle.setAttribute("aria-pressed", String(chimesEnabled));
+    chimeLabel.textContent = chimesEnabled ? "Chimes: On" : "Chimes: Off";
+    if (chimesEnabled) {
+      playHolidayChime([523.25, 659.25, 783.99]);
+    }
+  });
+
   // --- Christmas Countdown ---
   const daysEl = document.getElementById("cd-days");
   const hoursEl = document.getElementById("cd-hours");
@@ -111,6 +208,7 @@
   celebrateBtn.addEventListener("click", () => {
     cheerMessage.textContent = cheers[cheerIndex % cheers.length];
     cheerIndex += 1;
+    playHolidayChime([523.25, 659.25, 783.99, 1046.5]);
     if (!prefersReducedMotion) {
       spawnSparkles();
     }
@@ -166,6 +264,355 @@
     createSnowflakes();
   });
   requestAnimationFrame(tick);
+
+  // --- Share & Download Greeting Card ---
+  const shareBtn = document.getElementById("share-btn");
+  const downloadCardBtn = document.getElementById("download-card-btn");
+
+  shareBtn.addEventListener("click", async () => {
+    const shareData = {
+      title: "I'm Back — Welcome to My Prime December",
+      text: "Happy Christmas 2026! Come check out my Prime December page.",
+      url: window.location.href
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        cheerMessage.textContent = "Shared your Prime December greeting!";
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(window.location.href);
+        cheerMessage.textContent = "Greeting link copied to clipboard!";
+      } else {
+        cheerMessage.textContent = "Copy the page URL from your browser bar to share.";
+      }
+    } catch {
+      cheerMessage.textContent = "Ready whenever you want to share!";
+    }
+  });
+
+  downloadCardBtn.addEventListener("click", () => {
+    const heroImg = document.getElementById("hero-img");
+    const card = document.createElement("canvas");
+    card.width = 1200;
+    card.height = 675;
+    const c = card.getContext("2d");
+
+    c.fillStyle = "#0b1612";
+    c.fillRect(0, 0, card.width, card.height);
+
+    const drawCardContent = () => {
+      const grad = c.createLinearGradient(0, 0, card.width, 0);
+      grad.addColorStop(0, "rgba(11, 22, 18, 0.96)");
+      grad.addColorStop(0.55, "rgba(11, 22, 18, 0.78)");
+      grad.addColorStop(1, "rgba(11, 22, 18, 0.28)");
+      c.fillStyle = grad;
+      c.fillRect(0, 0, card.width, card.height);
+
+      c.strokeStyle = "#e4be73";
+      c.lineWidth = 3;
+      c.strokeRect(24, 24, card.width - 48, card.height - 48);
+
+      c.fillStyle = "#e4be73";
+      c.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+      c.fillText("I'M BACK  ·  SEASON'S GREETINGS 2026", 72, 145);
+
+      c.fillStyle = "#f7f3eb";
+      c.font = "700 72px 'Cormorant Garamond', Georgia, serif";
+      c.fillText("Welcome to My", 72, 245);
+      c.fillStyle = "#e4be73";
+      c.font = "italic 700 78px 'Cormorant Garamond', Georgia, serif";
+      c.fillText("Prime December", 72, 330);
+
+      c.fillStyle = "#f5dfb0";
+      c.font = "600 30px 'Plus Jakarta Sans', sans-serif";
+      c.fillText("Happy Christmas! Wishing you warmth, peace, and joy.", 72, 415);
+
+      c.fillStyle = "#c2cbc5";
+      c.font = "500 20px 'Plus Jakarta Sans', sans-serif";
+      c.fillText("Prime December · Chapter 12", 72, 575);
+
+      try {
+        const link = document.createElement("a");
+        link.download = "prime-december-christmas-card.png";
+        link.href = card.toDataURL("image/png");
+        link.click();
+        cheerMessage.textContent = "Greeting card downloaded as prime-december-christmas-card.png!";
+      } catch {
+        cheerMessage.textContent = "Serve this folder over HTTP (e.g. npx serve .) to export the greeting card image.";
+      }
+    };
+
+    if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
+      const scale = Math.max(card.width / heroImg.naturalWidth, card.height / heroImg.naturalHeight);
+      const w = heroImg.naturalWidth * scale;
+      const h = heroImg.naturalHeight * scale;
+      c.drawImage(heroImg, (card.width - w) / 2, (card.height - h) / 2, w, h);
+    }
+    drawCardContent();
+  });
+
+  // --- Prime December Bucket List ---
+  const DEFAULT_BUCKET = [
+    { id: "b1", text: "Decorate the Christmas tree with warm lights", done: true, custom: false },
+    { id: "b2", text: "Sip hot cocoa during a snowy evening", done: true, custom: false },
+    { id: "b3", text: "Walk through a glowing winter market", done: false, custom: false },
+    { id: "b4", text: "Finish year-end Prime December goals", done: false, custom: false },
+    { id: "b5", text: "Wrap gifts with evergreen ribbons", done: false, custom: false },
+    { id: "b6", text: "Share a candlelit Christmas dinner", done: false, custom: false }
+  ];
+
+  let bucketItems = loadJSON(STORAGE_KEYS.bucket, DEFAULT_BUCKET);
+  const bucketListEl = document.getElementById("bucket-list");
+  const bucketCountEl = document.getElementById("bucket-count");
+  const bucketBarFill = document.getElementById("bucket-bar-fill");
+  const bucketForm = document.getElementById("bucket-form");
+  const bucketInput = document.getElementById("bucket-input");
+
+  function renderBucketList() {
+    bucketListEl.innerHTML = "";
+    const doneCount = bucketItems.filter((item) => item.done).length;
+    const total = bucketItems.length;
+    const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+
+    bucketCountEl.textContent = `${doneCount} / ${total} Done`;
+    bucketBarFill.style.width = `${pct}%`;
+
+    bucketItems.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = `bucket-item${item.done ? " is-done" : ""}`;
+
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = item.done;
+      checkbox.addEventListener("change", () => {
+        item.done = checkbox.checked;
+        saveJSON(STORAGE_KEYS.bucket, bucketItems);
+        renderBucketList();
+      });
+
+      const span = document.createElement("span");
+      span.textContent = item.text;
+
+      label.append(checkbox, span);
+      li.appendChild(label);
+
+      if (item.custom) {
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "bucket-remove";
+        removeBtn.setAttribute("aria-label", `Remove ${item.text}`);
+        removeBtn.textContent = "×";
+        removeBtn.addEventListener("click", () => {
+          bucketItems = bucketItems.filter((b) => b.id !== item.id);
+          saveJSON(STORAGE_KEYS.bucket, bucketItems);
+          renderBucketList();
+        });
+        li.appendChild(removeBtn);
+      }
+
+      bucketListEl.appendChild(li);
+    });
+  }
+
+  bucketForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = bucketInput.value.trim();
+    if (!text) return;
+    bucketItems.push({
+      id: `custom-${Date.now()}`,
+      text,
+      done: false,
+      custom: true
+    });
+    saveJSON(STORAGE_KEYS.bucket, bucketItems);
+    bucketInput.value = "";
+    renderBucketList();
+  });
+
+  renderBucketList();
+
+  // --- 25-Day Advent Calendar ---
+  const ADVENT_NOTES = [
+    "Day 1: Welcome back! Set your intention for a calm, joyful, and focused Prime December.",
+    "Day 2: Put on your favorite winter playlist and clear one lingering task off your list.",
+    "Day 3: Make something warm to drink and enjoy five quiet minutes away from screens.",
+    "Day 4: Reach out to someone you haven't talked to in a while with an early holiday hello.",
+    "Day 5: Celebrate how far you've come in 2026—you're back and hitting your stride!",
+    "Day 6: Tidy your favorite corner at home and add a touch of warm fairy light.",
+    "Day 7: Take an evening walk to spot the best Christmas lights in your neighborhood.",
+    "Day 8: Write down three wins from this year you are genuinely proud of.",
+    "Day 9: Treat yourself to a cozy seasonal pastry or spiced cider.",
+    "Day 10: Pick out a thoughtful small gift or handwritten card for a friend.",
+    "Day 11: Watch a classic holiday movie under a warm blanket.",
+    "Day 12: Halfway to Christmas Eve—pause, breathe, and savor the winter atmosphere.",
+    "Day 13: Share an encouraging note with a teammate or family member.",
+    "Day 14: Try a new festive recipe or bake something fragrant with cinnamon.",
+    "Day 15: Review your Prime December goals and double down on what matters most.",
+    "Day 16: Wrap presents early so the final week feels effortless and unhurried.",
+    "Day 17: Light a candle at dusk and read a favorite chapter or poem.",
+    "Day 18: Donate or pass forward something useful to brighten someone else's winter.",
+    "Day 19: Capture a photo of your favorite December moment so far.",
+    "Day 20: Disconnect an hour earlier tonight and enjoy deep winter rest.",
+    "Day 21: Winter Solstice—longest night, brightest lights, and fresh warmth indoors.",
+    "Day 22: Double-check your holiday plans and prep for joyful company.",
+    "Day 23: Queue up festive music and soak in the anticipation of Christmas.",
+    "Day 24: Christmas Eve—peaceful lights, quiet gratitude, and warm anticipation.",
+    "Day 25: Happy Christmas! May today overflow with love, laughter, and prime joy."
+  ];
+
+  const adventGrid = document.getElementById("advent-grid");
+  const adventPanelTag = document.getElementById("advent-panel-tag");
+  const adventPanelTitle = document.getElementById("advent-panel-title");
+  const adventPanelBody = document.getElementById("advent-panel-body");
+  const adventPanelStatus = document.getElementById("advent-panel-status");
+
+  const today = new Date();
+  const maxUnlockedDay = today.getMonth() === 11 ? Math.min(25, today.getDate()) : 25;
+  let openedDays = loadJSON(STORAGE_KEYS.adventOpened, [1]);
+  let activeDay = Math.min(maxUnlockedDay, openedDays[openedDays.length - 1] || 1);
+
+  function showAdventDay(day) {
+    activeDay = day;
+    if (!openedDays.includes(day)) {
+      openedDays.push(day);
+      saveJSON(STORAGE_KEYS.adventOpened, openedDays);
+    }
+    adventPanelTag.textContent = `December ${day} · Unlocked`;
+    adventPanelTitle.textContent = `Door #${day}`;
+    adventPanelBody.textContent = ADVENT_NOTES[day - 1];
+    adventPanelStatus.textContent = `${openedDays.length} of ${maxUnlockedDay} available doors opened.`;
+    renderAdventGrid();
+  }
+
+  function renderAdventGrid() {
+    adventGrid.innerHTML = "";
+    for (let day = 1; day <= 25; day++) {
+      const unlocked = day <= maxUnlockedDay;
+      const opened = openedDays.includes(day);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("role", "listitem");
+      btn.className = [
+        "advent-door",
+        unlocked ? "is-unlocked" : "is-locked",
+        opened ? "is-opened" : "",
+        activeDay === day ? "is-active" : ""
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const numSpan = document.createElement("span");
+      numSpan.className = "door-num";
+      numSpan.textContent = String(day);
+
+      const stateSpan = document.createElement("span");
+      stateSpan.className = "door-state";
+      stateSpan.textContent = unlocked ? (opened ? "Opened" : "Open") : "Locked";
+
+      btn.append(numSpan, stateSpan);
+
+      btn.addEventListener("click", () => {
+        if (!unlocked) {
+          adventPanelTag.textContent = "Locked Door";
+          adventPanelTitle.textContent = `December ${day}`;
+          adventPanelBody.textContent = `Patience! Door #${day} unlocks on December ${day}.`;
+          adventPanelStatus.textContent = `Doors 1–${maxUnlockedDay} are ready to open today.`;
+          return;
+        }
+        playHolidayChime([659.25, 783.99, 987.77]);
+        showAdventDay(day);
+      });
+
+      adventGrid.appendChild(btn);
+    }
+  }
+
+  showAdventDay(activeDay);
+
+  // --- Christmas Wish Board ---
+  const DEFAULT_WISHES = [
+    {
+      id: "w1",
+      name: "Host",
+      text: "I'm back and wishing everyone visiting this page a peaceful, joyful Prime December and Happy Christmas!",
+      date: "Dec 5",
+      custom: false
+    },
+    {
+      id: "w2",
+      name: "Winter Spirit",
+      text: "Warm mugs, glowing trees, crisp snow, and great momentum all the way into the new year.",
+      date: "Dec 5",
+      custom: false
+    }
+  ];
+
+  let wishes = loadJSON(STORAGE_KEYS.wishes, DEFAULT_WISHES);
+  const wishForm = document.getElementById("wish-form");
+  const wishNameInput = document.getElementById("wish-name");
+  const wishTextInput = document.getElementById("wish-text");
+  const wishBoard = document.getElementById("wish-board");
+
+  function renderWishes() {
+    wishBoard.innerHTML = "";
+    wishes.forEach((wish) => {
+      const card = document.createElement("article");
+      card.className = "wish-note";
+
+      const p = document.createElement("p");
+      p.textContent = `"${wish.text}"`;
+
+      const meta = document.createElement("div");
+      meta.className = "wish-meta";
+
+      const author = document.createElement("span");
+      author.textContent = `— ${wish.name} · ${wish.date}`;
+      meta.appendChild(author);
+
+      if (wish.custom) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "bucket-remove";
+        del.setAttribute("aria-label", `Remove wish from ${wish.name}`);
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          wishes = wishes.filter((w) => w.id !== wish.id);
+          saveJSON(STORAGE_KEYS.wishes, wishes);
+          renderWishes();
+        });
+        meta.appendChild(del);
+      }
+
+      card.append(p, meta);
+      wishBoard.appendChild(card);
+    });
+  }
+
+  wishForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = wishNameInput.value.trim();
+    const text = wishTextInput.value.trim();
+    if (!name || !text) return;
+
+    const now = new Date();
+    const dateLabel = now.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+    wishes.unshift({
+      id: `wish-${Date.now()}`,
+      name,
+      text,
+      date: dateLabel,
+      custom: true
+    });
+    saveJSON(STORAGE_KEYS.wishes, wishes);
+    wishNameInput.value = "";
+    wishTextInput.value = "";
+    playHolidayChime([587.33, 739.99, 880]);
+    renderWishes();
+  });
+
+  renderWishes();
 
   // --- Lightbox ---
   const lightbox = document.getElementById("lightbox");

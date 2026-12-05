@@ -1,9 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="evergreen">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>I'm Back — Welcome to My Prime December | Happy Christmas</title>
+  <meta
+    name="description"
+    content="I'm back! Welcome to my Prime December and Happy Christmas 2026 — featuring a live Christmas countdown, festive photo gallery, 25-day Advent calendar, and holiday wish board."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="I'm Back — Welcome to My Prime December | Happy Christmas" />
+  <meta
+    property="og:description"
+    content="Stepping back in with fresh energy, cozy winter lights, a 25-day Advent calendar, and warm Christmas cheer."
+  />
+  <meta property="og:image" content="images/hero-prime-december.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="I'm Back — Welcome to My Prime December" />
+  <meta
+    name="twitter:description"
+    content="Happy Christmas 2026! Explore the festive gallery, December bucket list, Advent calendar, and wish board."
+  />
+  <meta name="twitter:image" content="images/hero-prime-december.jpg" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1612'/%3E%3Cpath d='M32 10L44 28h-7l9 14H18l9-14h-7L32 10z' fill='%23e4be73'/%3E%3Crect x='29' y='42' width='6' height='10' rx='2' fill='%23b83a3a'/%3E%3C/svg%3E"
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -17,11 +40,27 @@
 
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
+      <a href="#top" class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>Prime December &middot; 2026</span>
-      </div>
+      </a>
+
+      <nav class="topnav" aria-label="Primary sections">
+        <a href="#highlights">Highlights</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#advent">Advent</a>
+        <a href="#wishes">Wishes</a>
+      </nav>
+
       <div class="topbar-actions">
+        <button id="theme-toggle" class="pill-btn" type="button" title="Switch color theme">
+          <span aria-hidden="true">&#127912;</span>
+          <span id="theme-toggle-label">Evergreen</span>
+        </button>
+        <button id="chime-toggle" class="pill-btn" type="button" aria-pressed="false" title="Toggle soft holiday chimes">
+          <span aria-hidden="true">&#128276;</span>
+          <span id="chime-toggle-label">Chimes: Off</span>
+        </button>
         <button id="snow-toggle" class="pill-btn" type="button" aria-pressed="true">
           <span aria-hidden="true">&#10052;</span>
           <span id="snow-toggle-label">Snow: On</span>
@@ -30,7 +69,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="top">
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
@@ -53,7 +92,14 @@
               <span aria-hidden="true">&#127876;</span>
               Send Christmas Cheer
             </button>
-            <a href="#gallery" class="ghost-btn">View Festive Gallery</a>
+            <button id="download-card-btn" class="ghost-btn" type="button">
+              <span aria-hidden="true">&#128444;&#65039;</span>
+              Save Greeting Card
+            </button>
+            <button id="share-btn" class="ghost-btn" type="button">
+              <span aria-hidden="true">&#128279;</span>
+              Share
+            </button>
           </div>
 
           <p id="cheer-message" class="cheer-message" role="status" aria-live="polite"></p>
@@ -84,6 +130,7 @@
         <div class="hero-media">
           <figure class="hero-frame">
             <img
+              id="hero-img"
               src="images/hero-prime-december.jpg"
               alt="Cozy winter chalet living room with a glowing Christmas tree, warm fireplace, and snow outside the tall windows"
               loading="eager"
@@ -97,36 +144,72 @@
       </div>
     </section>
 
+    <section id="highlights" class="highlights-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">The Return</span>
+          <h2>What Makes This a Prime December</h2>
+          <p>Back with clarity, gratitude, and a simple plan to make the final month of 2026 unforgettable.</p>
+        </div>
+
+        <div class="highlights-grid">
+          <article class="highlight-card">
+            <span class="highlight-icon" aria-hidden="true">&#10024;</span>
+            <h3>I&rsquo;m Back &amp; Focused</h3>
+            <p>Closing out the year stronger than ever—bringing fresh creative energy, calm mornings, and intentional work.</p>
+          </article>
+          <article class="highlight-card">
+            <span class="highlight-icon" aria-hidden="true">&#127876;</span>
+            <h3>Happy Christmas Spirit</h3>
+            <p>Slowing down for warm fireside talks, favorite holiday films, and genuine appreciation for friends and family.</p>
+          </article>
+          <article class="highlight-card">
+            <span class="highlight-icon" aria-hidden="true">&#127775;</span>
+            <h3>Prime Momentum</h3>
+            <p>Celebrating every small win in December while setting the stage for an extraordinary start to the new year.</p>
+          </article>
+        </div>
+
+        <div class="bucket-card">
+          <div class="bucket-header">
+            <div>
+              <span class="section-kicker">Interactive Checklist</span>
+              <h3>Prime December Bucket List</h3>
+            </div>
+            <div class="bucket-progress-wrap">
+              <span id="bucket-count" class="bucket-count">0 / 6 Done</span>
+              <div class="bucket-bar" aria-hidden="true">
+                <div id="bucket-bar-fill" class="bucket-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <ul id="bucket-list" class="bucket-list"></ul>
+
+          <form id="bucket-form" class="bucket-form">
+            <label for="bucket-input" class="sr-only">Add a December goal</label>
+            <input
+              id="bucket-input"
+              type="text"
+              maxlength="70"
+              placeholder="Add your own December goal or tradition..."
+              required
+            />
+            <button type="submit" class="pill-btn">Add Goal</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <section id="gallery" class="gallery-section">
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Holiday Gallery</span>
           <h2>Moments of the Season</h2>
-          <p>Warm corners, glowing evergreens, and the magic of a Prime December.</p>
+          <p>Warm corners, glowing evergreens, snowy markets, and the magic of a Prime December.</p>
         </div>
 
-        <div class="gallery-grid">
-          <article class="gallery-card">
-            <button
-              class="gallery-img-btn"
-              type="button"
-              data-lightbox-src="images/hero-prime-december.jpg"
-              data-lightbox-title="I'm Back — Fireside Welcome"
-              data-lightbox-desc="Stepping into December with quiet warmth, glowing embers, and snow-dusted pines outside."
-            >
-              <img
-                src="images/hero-prime-december.jpg"
-                alt="Warm winter chalet fireside overlooking snowy pines at dusk"
-                loading="lazy"
-              />
-            </button>
-            <div class="card-body">
-              <span class="card-tag">I&rsquo;m Back</span>
-              <h3>Fireside Welcome</h3>
-              <p>Fresh beginnings wrapped in golden fireplace warmth and crisp winter twilight.</p>
-            </div>
-          </article>
-
+        <div class="gallery-grid gallery-grid-4">
           <article class="gallery-card">
             <button
               class="gallery-img-btn"
@@ -163,11 +246,112 @@
               />
             </button>
             <div class="card-body">
-              <span class="card-tag">Prime December</span>
+              <span class="card-tag">Together</span>
               <h3>Candlelit Evenings</h3>
               <p>Cinnamon spice, evergreen garlands, and unhurried December nights worth savoring.</p>
             </div>
           </article>
+
+          <article class="gallery-card">
+            <button
+              class="gallery-img-btn"
+              type="button"
+              data-lightbox-src="images/christmas-market-lights.jpg"
+              data-lightbox-title="December Streets — Winter Market Lights"
+              data-lightbox-desc="Snow-dusted wooden stalls, warm golden garlands, and crisp twilight air filled with holiday cheer."
+            >
+              <img
+                src="images/christmas-market-lights.jpg"
+                alt="Snowy European-style Christmas market street glowing with warm golden string lights at dusk"
+                loading="lazy"
+              />
+            </button>
+            <div class="card-body">
+              <span class="card-tag">Outdoors</span>
+              <h3>Winter Market Glow</h3>
+              <p>Twilight walks beneath warm string lights and gentle flurries of fresh December snow.</p>
+            </div>
+          </article>
+
+          <article class="gallery-card">
+            <button
+              class="gallery-img-btn"
+              type="button"
+              data-lightbox-src="images/winter-cocoa-window.jpg"
+              data-lightbox-title="Quiet Mornings — Cocoa by the Frosted Window"
+              data-lightbox-desc="A steaming mug of hot chocolate, knit mittens, and pine sprigs overlooking snowy evergreens."
+            >
+              <img
+                src="images/winter-cocoa-window.jpg"
+                alt="Steaming mug of hot chocolate with marshmallows, knit mittens, and pine sprigs on a snowy windowsill"
+                loading="lazy"
+              />
+            </button>
+            <div class="card-body">
+              <span class="card-tag">Cozy Morning</span>
+              <h3>Cocoa &amp; Frost</h3>
+              <p>Starting crisp winter mornings slow with warm cocoa and snow-covered pines outside.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="advent" class="advent-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">25 Days of Cheer</span>
+          <h2>Prime December Advent Calendar</h2>
+          <p id="advent-subtitle">Doors unlock day by day throughout December. Click any unlocked door to reveal its festive note.</p>
+        </div>
+
+        <div class="advent-layout">
+          <div id="advent-grid" class="advent-grid" role="list"></div>
+
+          <aside class="advent-panel" aria-live="polite">
+            <span id="advent-panel-tag" class="card-tag">December Spotlight</span>
+            <h3 id="advent-panel-title">Open a Door</h3>
+            <p id="advent-panel-body">
+              Select any unlocked day from the calendar to read its Prime December reflection and holiday prompt.
+            </p>
+            <div id="advent-panel-status" class="advent-status"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="wishes" class="wishes-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Guestbook</span>
+          <h2>Christmas Wish Board</h2>
+          <p>Leave a festive greeting, favorite memory, or Prime December wish on the board.</p>
+        </div>
+
+        <div class="wishes-layout">
+          <form id="wish-form" class="wish-form">
+            <h3>Pin a Holiday Wish</h3>
+            <div class="form-field">
+              <label for="wish-name">Your Name</label>
+              <input id="wish-name" type="text" maxlength="36" placeholder="e.g., Alex" required />
+            </div>
+            <div class="form-field">
+              <label for="wish-text">Your Message</label>
+              <textarea
+                id="wish-text"
+                rows="3"
+                maxlength="180"
+                placeholder="Wishing you a Happy Christmas and an unforgettable Prime December..."
+                required
+              ></textarea>
+            </div>
+            <button type="submit" class="primary-btn">
+              <span aria-hidden="true">&#127873;</span>
+              Pin Christmas Wish
+            </button>
+          </form>
+
+          <div id="wish-board" class="wish-board" aria-live="polite"></div>
         </div>
       </div>
     </section>
