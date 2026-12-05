@@ -47,6 +47,7 @@
 
       <nav class="topnav" aria-label="Primary sections">
         <a href="#highlights">Highlights</a>
+        <a href="#tree-studio">Tree Studio</a>
         <a href="#gallery">Gallery</a>
         <a href="#advent">Advent</a>
         <a href="#wishes">Wishes</a>
@@ -96,9 +97,13 @@
               <span aria-hidden="true">&#127876;</span>
               Send Christmas Cheer
             </button>
-            <button id="download-card-btn" class="ghost-btn" type="button">
+            <button id="open-card-studio-btn" class="ghost-btn" type="button">
               <span aria-hidden="true">&#128444;&#65039;</span>
-              Save Greeting Card
+              Greeting Card Studio
+            </button>
+            <button id="open-game-btn" class="ghost-btn" type="button">
+              <span aria-hidden="true">&#127918;</span>
+              Holiday Mini-Game
             </button>
             <button id="share-btn" class="ghost-btn" type="button">
               <span aria-hidden="true">&#128279;</span>
@@ -174,6 +179,35 @@
           </article>
         </div>
 
+        <div class="timeline-card" aria-label="2026 Comeback Timeline">
+          <div class="timeline-head">
+            <span class="section-kicker">I&rsquo;m Back Story</span>
+            <h3>The 2026 Comeback Chapter</h3>
+          </div>
+          <div class="timeline-grid">
+            <div class="timeline-step">
+              <span class="timeline-badge">01 &middot; Where I&rsquo;ve Been</span>
+              <h4>Quiet Rebuilding</h4>
+              <p>Took time behind the scenes to reset priorities, learn deeply, and sharpen my craft.</p>
+            </div>
+            <div class="timeline-step">
+              <span class="timeline-badge">02 &middot; Key 2026 Lesson</span>
+              <h4>Consistency Wins</h4>
+              <p>Small, steady steps beat rushed sprints—every honest effort compounds over time.</p>
+            </div>
+            <div class="timeline-step">
+              <span class="timeline-badge">03 &middot; Right Now</span>
+              <h4>Prime December</h4>
+              <p>Back with full energy, grateful for the season, and turning December into a highlight reel.</p>
+            </div>
+            <div class="timeline-step">
+              <span class="timeline-badge">04 &middot; Ahead</span>
+              <h4>2027 Horizon</h4>
+              <p>Carrying this holiday warmth and momentum straight into bold new projects next year.</p>
+            </div>
+          </div>
+        </div>
+
         <div class="bucket-card">
           <div class="bucket-header">
             <div>
@@ -201,6 +235,97 @@
             />
             <button type="submit" class="pill-btn">Add Goal</button>
           </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="tree-studio" class="tree-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Interactive Studio</span>
+          <h2>Decorate the Tree &amp; Draw a December Dare</h2>
+          <p>Click on the pine branches to hang ornaments, switch light modes, or flip a festive challenge card.</p>
+        </div>
+
+        <div class="studio-grid">
+          <div class="tree-card">
+            <div class="tree-controls-top">
+              <div class="ornament-picker" role="group" aria-label="Select ornament">
+                <button class="ornament-btn is-selected" type="button" data-ornament="&#11088;">&#11088; Star</button>
+                <button class="ornament-btn" type="button" data-ornament="&#128308;">&#128308; Bauble</button>
+                <button class="ornament-btn" type="button" data-ornament="&#127852;">&#127852; Candy</button>
+                <button class="ornament-btn" type="button" data-ornament="&#10052;&#65039;">&#10052;&#65039; Frost</button>
+                <button class="ornament-btn" type="button" data-ornament="&#128276;">&#128276; Bell</button>
+              </div>
+              <div class="tree-light-modes">
+                <button id="light-mode-btn" class="pill-btn" type="button">Lights: Twinkle</button>
+                <button id="tree-undo-btn" class="pill-btn" type="button">Undo</button>
+                <button id="tree-clear-btn" class="pill-btn" type="button">Clear</button>
+              </div>
+            </div>
+
+            <div id="tree-stage" class="tree-stage lights-twinkle" title="Click on the tree to place an ornament">
+              <svg class="tree-svg" viewBox="0 0 360 400" aria-hidden="true">
+                <defs>
+                  <radialGradient id="treeGlow" cx="50%" cy="45%" r="50%">
+                    <stop offset="0%" stop-color="rgba(228,190,115,0.28)" />
+                    <stop offset="100%" stop-color="rgba(228,190,115,0)" />
+                  </radialGradient>
+                </defs>
+                <circle cx="180" cy="190" r="165" fill="url(#treeGlow)" />
+                <rect x="160" y="328" width="40" height="48" rx="6" fill="#5c3a21" />
+                <polygon points="180,38 112,135 248,135" fill="#174431" />
+                <polygon points="180,96 86,218 274,218" fill="#133a29" />
+                <polygon points="180,162 56,332 304,332" fill="#0f2f21" />
+                <path d="M126 122 Q180 144 234 122" stroke="rgba(228,190,115,0.45)" stroke-width="2.5" fill="none" />
+                <path d="M98 202 Q180 232 262 202" stroke="rgba(228,190,115,0.45)" stroke-width="2.5" fill="none" />
+                <path d="M74 294 Q180 330 286 294" stroke="rgba(228,190,115,0.45)" stroke-width="2.5" fill="none" />
+                <polygon points="180,14 187,30 204,30 190,40 195,56 180,46 165,56 170,40 156,30 173,30" fill="#e4be73" />
+                <circle class="tree-bulb b1" cx="152" cy="118" r="5" />
+                <circle class="tree-bulb b2" cx="204" cy="126" r="5" />
+                <circle class="tree-bulb b3" cx="128" cy="196" r="5" />
+                <circle class="tree-bulb b4" cx="182" cy="186" r="5" />
+                <circle class="tree-bulb b5" cx="236" cy="204" r="5" />
+                <circle class="tree-bulb b6" cx="104" cy="284" r="5" />
+                <circle class="tree-bulb b7" cx="156" cy="268" r="5" />
+                <circle class="tree-bulb b8" cx="212" cy="282" r="5" />
+                <circle class="tree-bulb b9" cx="262" cy="296" r="5" />
+              </svg>
+              <div id="tree-ornaments-layer" class="tree-ornaments-layer"></div>
+            </div>
+            <p id="tree-status" class="tree-status">Click anywhere on the tree to add ornaments.</p>
+          </div>
+
+          <div class="dare-stack">
+            <div class="dare-card">
+              <span class="section-kicker">Holiday Prompt</span>
+              <h3>Secret December Dare</h3>
+              <p class="dare-intro">Need a spontaneous dose of December magic? Draw a festive kindness prompt or seasonal challenge.</p>
+              <div id="dare-display" class="dare-display">
+                <span class="dare-badge" id="dare-badge">Ready to Draw</span>
+                <p id="dare-text">Tap the button below to flip today&rsquo;s December card.</p>
+              </div>
+              <div class="dare-actions">
+                <button id="draw-dare-btn" class="primary-btn" type="button">
+                  <span aria-hidden="true">&#127183;</span>
+                  Draw a December Card
+                </button>
+                <button id="complete-dare-btn" class="ghost-btn" type="button">
+                  Mark Done (<span id="dare-done-count">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div class="mini-game-teaser">
+              <span class="section-kicker">Arcade Break</span>
+              <h3>Catch the Falling Gifts</h3>
+              <p>Have 30 seconds? Steer the sleigh to catch wrapped gifts and golden stars while dodging lumps of coal.</p>
+              <div class="teaser-footer">
+                <span class="high-score-pill">Best Score: <strong id="game-best-inline">0</strong></span>
+                <button id="open-game-btn-2" class="primary-btn" type="button">Play Now</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -399,6 +524,9 @@
       <button id="music-next-btn" class="music-icon-btn" type="button" aria-label="Next track">
         &#9654;&#9654;
       </button>
+      <button id="crackle-toggle-btn" class="music-icon-btn" type="button" aria-pressed="false" title="Toggle cozy fireplace crackle">
+        &#128293;
+      </button>
       <label for="music-volume" class="sr-only">Music volume</label>
       <input
         id="music-volume"
@@ -411,6 +539,75 @@
       />
     </div>
   </aside>
+
+  <div id="card-studio-modal" class="lightbox" hidden aria-modal="true" role="dialog" aria-labelledby="card-studio-title">
+    <div class="lightbox-backdrop" data-close-card-studio></div>
+    <div class="lightbox-dialog studio-dialog">
+      <button id="card-studio-close" class="lightbox-close" type="button" aria-label="Close Greeting Card Studio">
+        &times;
+      </button>
+      <h3 id="card-studio-title" class="modal-heading">Personalized Greeting Card Studio</h3>
+      <div class="card-studio-grid">
+        <div class="card-studio-controls">
+          <div class="form-field">
+            <label for="card-recipient-input">Recipient Name (optional)</label>
+            <input id="card-recipient-input" type="text" maxlength="32" placeholder="e.g., For Maya &amp; Sam" />
+          </div>
+          <div class="form-field">
+            <label for="card-message-input">Holiday Note</label>
+            <input
+              id="card-message-input"
+              type="text"
+              maxlength="72"
+              value="Happy Christmas! Wishing you warmth, peace, and joy."
+            />
+          </div>
+          <div class="form-field">
+            <label for="card-bg-select">Backdrop Photo</label>
+            <select id="card-bg-select">
+              <option value="images/hero-prime-december.jpg">Fireside Chalet Welcome</option>
+              <option value="images/christmas-tree-glow.jpg">Golden Christmas Tree</option>
+              <option value="images/december-winter-magic.jpg">Candlelit Holiday Table</option>
+              <option value="images/christmas-market-lights.jpg">Winter Market Lights</option>
+              <option value="images/winter-cocoa-window.jpg">Cocoa &amp; Frosty Window</option>
+            </select>
+          </div>
+          <button id="download-custom-card-btn" class="primary-btn" type="button">
+            &#11015;&#65039; Download Custom PNG
+          </button>
+          <p id="card-studio-status" class="tree-status"></p>
+        </div>
+        <div class="card-preview-wrap">
+          <canvas id="card-preview-canvas" width="1200" height="675"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-modal" class="lightbox" hidden aria-modal="true" role="dialog" aria-labelledby="game-modal-title">
+    <div class="lightbox-backdrop" data-close-game></div>
+    <div class="lightbox-dialog game-dialog">
+      <button id="game-close-btn" class="lightbox-close" type="button" aria-label="Close Holiday Mini-Game">
+        &times;
+      </button>
+      <div class="game-header">
+        <div>
+          <span class="section-kicker">30-Second Arcade</span>
+          <h3 id="game-modal-title" class="modal-heading">Catch the Falling Gifts</h3>
+        </div>
+        <div class="game-stats">
+          <span>Score: <strong id="game-score">0</strong></span>
+          <span>Time: <strong id="game-time">30</strong>s</span>
+          <span>Best: <strong id="game-best">0</strong></span>
+        </div>
+      </div>
+      <canvas id="game-canvas" width="680" height="380"></canvas>
+      <div class="game-footer">
+        <p class="game-tip">Move with mouse, touch, or Left/Right arrow keys. Catch gifts (+10) &amp; stars (+25); avoid coal (-15)!</p>
+        <button id="game-start-btn" class="primary-btn" type="button">Start 30s Round</button>
+      </div>
+    </div>
+  </div>
 
   <div id="lightbox" class="lightbox" hidden aria-modal="true" role="dialog" aria-labelledby="lightbox-title">
     <div class="lightbox-backdrop" data-close-lightbox></div>

@@ -57,6 +57,7 @@ html[data-theme="hearth"] {
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.45);
   --radius-lg: 22px;
   --radius-md: 14px;
+  --music-pulse: 0;
 }
 
 *,
@@ -377,7 +378,9 @@ h3 {
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-subtle);
   background: linear-gradient(160deg, rgba(228, 190, 115, 0.12), var(--bg-card));
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    var(--shadow-lg),
+    0 0 calc(28px * var(--music-pulse)) rgba(228, 190, 115, calc(0.45 * var(--music-pulse)));
 }
 
 .hero-frame img {
@@ -985,9 +988,346 @@ h3 {
   cursor: pointer;
 }
 
-.music-icon-btn:hover {
+.music-icon-btn:hover,
+.music-icon-btn[aria-pressed="true"] {
   border-color: var(--border-strong);
-  background: rgba(228, 190, 115, 0.15);
+  background: rgba(228, 190, 115, 0.22);
+}
+
+/* Comeback Timeline */
+.timeline-card {
+  margin-bottom: 1.75rem;
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+
+.timeline-head {
+  margin-bottom: 1.25rem;
+}
+
+.timeline-head h3 {
+  font-size: 1.85rem;
+}
+
+.timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.timeline-step {
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.timeline-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-bottom: 0.45rem;
+}
+
+.timeline-step h4 {
+  margin: 0 0 0.35rem;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.35rem;
+  color: var(--gold-soft);
+}
+
+.timeline-step p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* Tree Studio & December Dare */
+.tree-section {
+  padding: 3.2rem 0;
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.tree-card,
+.dare-card,
+.mini-game-teaser {
+  padding: 1.55rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-lg);
+}
+
+.tree-controls-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.ornament-picker,
+.tree-light-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ornament-btn {
+  padding: 0.4rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.ornament-btn.is-selected {
+  border-color: var(--gold);
+  background: rgba(228, 190, 115, 0.2);
+}
+
+.tree-stage {
+  position: relative;
+  width: min(360px, 100%);
+  margin: 0 auto;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.tree-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tree-ornaments-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tree-ornament {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 1.35rem;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+.tree-bulb {
+  fill: #ffe39b;
+  filter: drop-shadow(0 0 6px #e4be73);
+}
+
+.lights-steady .tree-bulb {
+  opacity: 0.95;
+}
+
+@keyframes bulbTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+.lights-twinkle .tree-bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bulbTwinkle 2.1s infinite ease-in-out;
+}
+
+.lights-twinkle .b2,
+.lights-twinkle .b5,
+.lights-twinkle .b8 {
+  animation-delay: 0.65s;
+  fill: #ff8e8e;
+}
+
+.lights-twinkle .b3,
+.lights-twinkle .b6,
+.lights-twinkle .b9 {
+  animation-delay: 1.25s;
+}
+
+.lights-pulse .tree-bulb {
+  opacity: calc(0.4 + 0.6 * var(--music-pulse));
+  filter: drop-shadow(0 0 calc(5px + 12px * var(--music-pulse)) #e4be73);
+}
+
+.tree-status {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.dare-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.dare-card h3,
+.mini-game-teaser h3,
+.modal-heading {
+  font-size: 1.8rem;
+  color: var(--gold-soft);
+  margin-bottom: 0.45rem;
+}
+
+.dare-intro,
+.mini-game-teaser p {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--text-muted);
+}
+
+.dare-display {
+  margin: 1.15rem 0;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: rgba(228, 190, 115, 0.08);
+  transition: transform 0.25s ease;
+}
+
+.dare-display.is-flipping {
+  transform: scale(0.97);
+}
+
+.dare-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+
+.dare-display p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.dare-actions,
+.teaser-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.teaser-footer {
+  margin-top: 1.15rem;
+}
+
+.high-score-pill {
+  font-size: 0.88rem;
+  color: var(--gold-soft);
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Studio & Game Modals */
+.studio-dialog {
+  width: min(980px, 100%);
+  padding: 1.5rem;
+}
+
+.card-studio-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 1.25rem;
+  align-items: center;
+  margin-top: 0.85rem;
+}
+
+.card-studio-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.card-studio-controls input,
+.card-studio-controls select {
+  width: 100%;
+  padding: 0.68rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.card-preview-wrap canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  display: block;
+}
+
+.game-dialog {
+  width: min(740px, 100%);
+  padding: 1.4rem;
+}
+
+.game-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-right: 2.8rem;
+  margin-bottom: 0.85rem;
+}
+
+.game-stats {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.92rem;
+  color: var(--gold-soft);
+}
+
+#game-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, #09131c 0%, #10241d 100%);
+  touch-action: none;
+}
+
+.game-footer {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.game-tip {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
 .music-volume {
@@ -1086,6 +1426,9 @@ h3 {
 @media (max-width: 960px) {
   .hero-grid,
   .highlights-grid,
+  .timeline-grid,
+  .studio-grid,
+  .card-studio-grid,
   .advent-layout,
   .wishes-layout {
     grid-template-columns: 1fr;

@@ -3,7 +3,10 @@
     theme: "primeDec_theme",
     bucket: "primeDec_bucketList",
     adventOpened: "primeDec_adventOpened",
-    wishes: "primeDec_wishes"
+    wishes: "primeDec_wishes",
+    treeOrnaments: "primeDec_treeOrnaments",
+    dareDone: "primeDec_dareDone",
+    gameBest: "primeDec_gameBest"
   };
 
   function loadJSON(key, fallback) {
@@ -270,9 +273,18 @@
   });
   requestAnimationFrame(tick);
 
-  // --- Share & Download Greeting Card ---
+  // --- Share & Personalized Greeting Card Studio ---
   const shareBtn = document.getElementById("share-btn");
-  const downloadCardBtn = document.getElementById("download-card-btn");
+  const openCardStudioBtn = document.getElementById("open-card-studio-btn");
+  const cardStudioModal = document.getElementById("card-studio-modal");
+  const cardStudioClose = document.getElementById("card-studio-close");
+  const cardRecipientInput = document.getElementById("card-recipient-input");
+  const cardMessageInput = document.getElementById("card-message-input");
+  const cardBgSelect = document.getElementById("card-bg-select");
+  const downloadCustomCardBtn = document.getElementById("download-custom-card-btn");
+  const cardPreviewCanvas = document.getElementById("card-preview-canvas");
+  const cardStudioStatus = document.getElementById("card-studio-status");
+  const cardImageCache = new Map();
 
   shareBtn.addEventListener("click", async () => {
     const shareData = {
@@ -295,65 +307,107 @@
     }
   });
 
-  downloadCardBtn.addEventListener("click", () => {
-    const heroImg = document.getElementById("hero-img");
-    const card = document.createElement("canvas");
-    card.width = 1200;
-    card.height = 675;
-    const c = card.getContext("2d");
+  function loadBackdropImage(src) {
+    if (cardImageCache.has(src)) {
+      return Promise.resolve(cardImageCache.get(src));
+    }
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        cardImageCache.set(src, img);
+        resolve(img);
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  async function renderGreetingCard() {
+    const c = cardPreviewCanvas.getContext("2d");
+    const width = cardPreviewCanvas.width;
+    const height = cardPreviewCanvas.height;
+    const img = await loadBackdropImage(cardBgSelect.value);
 
     c.fillStyle = "#0b1612";
-    c.fillRect(0, 0, card.width, card.height);
+    c.fillRect(0, 0, width, height);
 
-    const drawCardContent = () => {
-      const grad = c.createLinearGradient(0, 0, card.width, 0);
-      grad.addColorStop(0, "rgba(11, 22, 18, 0.96)");
-      grad.addColorStop(0.55, "rgba(11, 22, 18, 0.78)");
-      grad.addColorStop(1, "rgba(11, 22, 18, 0.28)");
-      c.fillStyle = grad;
-      c.fillRect(0, 0, card.width, card.height);
-
-      c.strokeStyle = "#e4be73";
-      c.lineWidth = 3;
-      c.strokeRect(24, 24, card.width - 48, card.height - 48);
-
-      c.fillStyle = "#e4be73";
-      c.font = "600 22px 'Plus Jakarta Sans', sans-serif";
-      c.fillText("I'M BACK  ·  SEASON'S GREETINGS 2026", 72, 145);
-
-      c.fillStyle = "#f7f3eb";
-      c.font = "700 72px 'Cormorant Garamond', Georgia, serif";
-      c.fillText("Welcome to My", 72, 245);
-      c.fillStyle = "#e4be73";
-      c.font = "italic 700 78px 'Cormorant Garamond', Georgia, serif";
-      c.fillText("Prime December", 72, 330);
-
-      c.fillStyle = "#f5dfb0";
-      c.font = "600 30px 'Plus Jakarta Sans', sans-serif";
-      c.fillText("Happy Christmas! Wishing you warmth, peace, and joy.", 72, 415);
-
-      c.fillStyle = "#c2cbc5";
-      c.font = "500 20px 'Plus Jakarta Sans', sans-serif";
-      c.fillText("Prime December · Chapter 12", 72, 575);
-
-      try {
-        const link = document.createElement("a");
-        link.download = "prime-december-christmas-card.png";
-        link.href = card.toDataURL("image/png");
-        link.click();
-        cheerMessage.textContent = "Greeting card downloaded as prime-december-christmas-card.png!";
-      } catch {
-        cheerMessage.textContent = "Serve this folder over HTTP (e.g. npx serve .) to export the greeting card image.";
-      }
-    };
-
-    if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
-      const scale = Math.max(card.width / heroImg.naturalWidth, card.height / heroImg.naturalHeight);
-      const w = heroImg.naturalWidth * scale;
-      const h = heroImg.naturalHeight * scale;
-      c.drawImage(heroImg, (card.width - w) / 2, (card.height - h) / 2, w, h);
+    if (img && img.naturalWidth > 0) {
+      const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      c.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
     }
-    drawCardContent();
+
+    const grad = c.createLinearGradient(0, 0, width, 0);
+    grad.addColorStop(0, "rgba(11, 22, 18, 0.96)");
+    grad.addColorStop(0.58, "rgba(11, 22, 18, 0.78)");
+    grad.addColorStop(1, "rgba(11, 22, 18, 0.28)");
+    c.fillStyle = grad;
+    c.fillRect(0, 0, width, height);
+
+    c.strokeStyle = "#e4be73";
+    c.lineWidth = 3;
+    c.strokeRect(24, 24, width - 48, height - 48);
+
+    const recipient = cardRecipientInput.value.trim();
+    const note = cardMessageInput.value.trim() || "Happy Christmas! Wishing you warmth, peace, and joy.";
+
+    c.fillStyle = "#e4be73";
+    c.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+    c.fillText(
+      recipient ? `${recipient.toUpperCase()}  ·  SEASON'S GREETINGS 2026` : "I'M BACK  ·  SEASON'S GREETINGS 2026",
+      72,
+      140
+    );
+
+    c.fillStyle = "#f7f3eb";
+    c.font = "700 70px 'Cormorant Garamond', Georgia, serif";
+    c.fillText("Welcome to My", 72, 238);
+    c.fillStyle = "#e4be73";
+    c.font = "italic 700 76px 'Cormorant Garamond', Georgia, serif";
+    c.fillText("Prime December", 72, 322);
+
+    c.fillStyle = "#f5dfb0";
+    c.font = "600 28px 'Plus Jakarta Sans', sans-serif";
+    c.fillText(note.slice(0, 56), 72, 412);
+    if (note.length > 56) {
+      c.fillText(note.slice(56), 72, 452);
+    }
+
+    c.fillStyle = "#c2cbc5";
+    c.font = "500 20px 'Plus Jakarta Sans', sans-serif";
+    c.fillText("Prime December · Chapter 12 · Happy Christmas", 72, 582);
+  }
+
+  function openCardStudio() {
+    cardStudioModal.hidden = false;
+    cardStudioStatus.textContent = "";
+    renderGreetingCard();
+    cardRecipientInput.focus();
+  }
+
+  function closeCardStudio() {
+    cardStudioModal.hidden = true;
+  }
+
+  openCardStudioBtn.addEventListener("click", openCardStudio);
+  cardStudioClose.addEventListener("click", closeCardStudio);
+  cardStudioModal.querySelector("[data-close-card-studio]").addEventListener("click", closeCardStudio);
+  cardRecipientInput.addEventListener("input", renderGreetingCard);
+  cardMessageInput.addEventListener("input", renderGreetingCard);
+  cardBgSelect.addEventListener("change", renderGreetingCard);
+
+  downloadCustomCardBtn.addEventListener("click", async () => {
+    await renderGreetingCard();
+    try {
+      const link = document.createElement("a");
+      link.download = "prime-december-christmas-card.png";
+      link.href = cardPreviewCanvas.toDataURL("image/png");
+      link.click();
+      cardStudioStatus.textContent = "Downloaded prime-december-christmas-card.png!";
+    } catch {
+      cardStudioStatus.textContent = "Serve this folder over HTTP (e.g. npx serve .) to export the PNG.";
+    }
   });
 
   // --- Prime December Bucket List ---
@@ -747,8 +801,17 @@
   let musicTimer = null;
   let musicMasterGain = null;
   let musicFilter = null;
+  let musicAnalyser = null;
+  let musicFreqData = null;
   let noteStepIndex = 0;
   let nextNoteTime = 0;
+
+  // Procedural Fireplace Crackle
+  const crackleToggleBtn = document.getElementById("crackle-toggle-btn");
+  let isCrackleOn = false;
+  let crackleSource = null;
+  let crackleGain = null;
+  let cracklePopTimer = null;
 
   function midiToFreq(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
@@ -760,14 +823,104 @@
     if (!musicMasterGain) {
       musicMasterGain = ctxAudio.createGain();
       musicFilter = ctxAudio.createBiquadFilter();
+      musicAnalyser = ctxAudio.createAnalyser();
+      musicAnalyser.fftSize = 64;
+      musicFreqData = new Uint8Array(musicAnalyser.frequencyBinCount);
+
       musicFilter.type = "lowpass";
       musicFilter.frequency.value = 2300;
-      musicMasterGain.gain.value = Number(musicVolumeInput.value) / 100 * 0.45;
-      musicFilter.connect(musicMasterGain);
+      musicMasterGain.gain.value = (Number(musicVolumeInput.value) / 100) * 0.45;
+      musicFilter.connect(musicAnalyser);
+      musicAnalyser.connect(musicMasterGain);
       musicMasterGain.connect(ctxAudio.destination);
     }
     return ctxAudio;
   }
+
+  function updateMusicPulse() {
+    if (isMusicPlaying && musicAnalyser && musicFreqData) {
+      musicAnalyser.getByteFrequencyData(musicFreqData);
+      let sum = 0;
+      for (let i = 0; i < 12; i++) sum += musicFreqData[i];
+      const normalized = Math.min(1, sum / (12 * 140));
+      document.documentElement.style.setProperty("--music-pulse", normalized.toFixed(3));
+    } else {
+      document.documentElement.style.setProperty("--music-pulse", "0");
+    }
+    requestAnimationFrame(updateMusicPulse);
+  }
+  requestAnimationFrame(updateMusicPulse);
+
+  function startFireplaceCrackle() {
+    const ctxAudio = ensureAudioContext();
+    if (!ctxAudio) return;
+
+    const bufferSize = ctxAudio.sampleRate * 2;
+    const buffer = ctxAudio.createBuffer(1, bufferSize, ctxAudio.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      lastOut = (lastOut + 0.03 * white) / 1.03;
+      data[i] = lastOut * 2.4;
+    }
+
+    crackleSource = ctxAudio.createBufferSource();
+    crackleSource.buffer = buffer;
+    crackleSource.loop = true;
+
+    const bandpass = ctxAudio.createBiquadFilter();
+    bandpass.type = "lowpass";
+    bandpass.frequency.value = 420;
+
+    crackleGain = ctxAudio.createGain();
+    crackleGain.gain.value = 0.22;
+
+    crackleSource.connect(bandpass);
+    bandpass.connect(crackleGain);
+    crackleGain.connect(ctxAudio.destination);
+    crackleSource.start();
+
+    cracklePopTimer = setInterval(() => {
+      if (!isCrackleOn || !audioCtx) return;
+      if (Math.random() > 0.45) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const t = audioCtx.currentTime;
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(900 + Math.random() * 1800, t);
+        g.gain.setValueAtTime(0.025, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.04);
+      }
+    }, 180);
+  }
+
+  function stopFireplaceCrackle() {
+    clearInterval(cracklePopTimer);
+    cracklePopTimer = null;
+    if (crackleSource) {
+      try {
+        crackleSource.stop();
+      } catch {
+        // Ignore already stopped source
+      }
+      crackleSource = null;
+    }
+  }
+
+  crackleToggleBtn.addEventListener("click", () => {
+    isCrackleOn = !isCrackleOn;
+    crackleToggleBtn.setAttribute("aria-pressed", String(isCrackleOn));
+    if (isCrackleOn) {
+      startFireplaceCrackle();
+    } else {
+      stopFireplaceCrackle();
+    }
+  });
 
   function triggerMusicBoxNote(ctxAudio, midi, startTime, durationSec, chord) {
     const freq = midiToFreq(midi);
@@ -901,4 +1054,290 @@
   });
 
   syncMusicUI();
+
+  // --- Interactive Christmas Tree Decorator ---
+  const treeStage = document.getElementById("tree-stage");
+  const treeOrnamentsLayer = document.getElementById("tree-ornaments-layer");
+  const lightModeBtn = document.getElementById("light-mode-btn");
+  const treeUndoBtn = document.getElementById("tree-undo-btn");
+  const treeClearBtn = document.getElementById("tree-clear-btn");
+  const treeStatus = document.getElementById("tree-status");
+  const ornamentBtns = document.querySelectorAll(".ornament-btn");
+
+  const LIGHT_MODES = [
+    { cls: "lights-twinkle", label: "Lights: Twinkle" },
+    { cls: "lights-steady", label: "Lights: Steady" },
+    { cls: "lights-pulse", label: "Lights: Music Pulse" }
+  ];
+  let lightModeIndex = 0;
+  let selectedOrnament = "⭐";
+  let placedOrnaments = loadJSON(STORAGE_KEYS.treeOrnaments, [
+    { x: 50, y: 31, icon: "⭐" },
+    { x: 41, y: 50, icon: "🔴" },
+    { x: 59, y: 53, icon: "❄️" },
+    { x: 34, y: 72, icon: "🔔" },
+    { x: 64, y: 74, icon: "🍬" }
+  ]);
+
+  function renderTreeOrnaments() {
+    treeOrnamentsLayer.innerHTML = "";
+    placedOrnaments.forEach((orn) => {
+      const el = document.createElement("span");
+      el.className = "tree-ornament";
+      el.style.left = `${orn.x}%`;
+      el.style.top = `${orn.y}%`;
+      el.textContent = orn.icon;
+      treeOrnamentsLayer.appendChild(el);
+    });
+    treeStatus.textContent = `${placedOrnaments.length} ornament${placedOrnaments.length === 1 ? "" : "s"} on the tree. Click anywhere on the canopy to add more!`;
+  }
+
+  ornamentBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ornamentBtns.forEach((b) => b.classList.remove("is-selected"));
+      btn.classList.add("is-selected");
+      selectedOrnament = btn.dataset.ornament;
+    });
+  });
+
+  treeStage.addEventListener("click", (e) => {
+    const rect = treeStage.getBoundingClientRect();
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+    if (y < 10 || y > 86) return;
+
+    placedOrnaments.push({ x, y, icon: selectedOrnament });
+    saveJSON(STORAGE_KEYS.treeOrnaments, placedOrnaments);
+    playHolidayChime([880, 1174.66]);
+    renderTreeOrnaments();
+  });
+
+  lightModeBtn.addEventListener("click", () => {
+    treeStage.classList.remove(LIGHT_MODES[lightModeIndex].cls);
+    lightModeIndex = (lightModeIndex + 1) % LIGHT_MODES.length;
+    treeStage.classList.add(LIGHT_MODES[lightModeIndex].cls);
+    lightModeBtn.textContent = LIGHT_MODES[lightModeIndex].label;
+  });
+
+  treeUndoBtn.addEventListener("click", () => {
+    if (placedOrnaments.length === 0) return;
+    placedOrnaments.pop();
+    saveJSON(STORAGE_KEYS.treeOrnaments, placedOrnaments);
+    renderTreeOrnaments();
+  });
+
+  treeClearBtn.addEventListener("click", () => {
+    placedOrnaments = [];
+    saveJSON(STORAGE_KEYS.treeOrnaments, placedOrnaments);
+    renderTreeOrnaments();
+  });
+
+  renderTreeOrnaments();
+
+  // --- Secret December Dare / Kindness Card ---
+  const DECEMBER_DARES = [
+    { tag: "Kindness", text: "Send a genuine voice note or message telling an old friend why you appreciate them." },
+    { tag: "Cozy Ritual", text: "Make hot cocoa or spiced tea tonight and enjoy 15 minutes with zero notifications." },
+    { tag: "Prime Focus", text: "Write down the single project or habit you want to finish strong before Dec 31." },
+    { tag: "Festive Treat", text: "Try a seasonal winter pastry, peppermint treat, or warm cider you haven't had this year." },
+    { tag: "Winter Walk", text: "Bundle up for a 20-minute evening walk and count the best decorated houses you pass." },
+    { tag: "Gratitude", text: "List three quiet wins from 2026 that you almost forgot to celebrate." },
+    { tag: "Holiday Cheer", text: "Put on a classic Christmas song and surprise someone at home with an extra chore done." }
+  ];
+
+  const dareDisplay = document.getElementById("dare-display");
+  const dareBadge = document.getElementById("dare-badge");
+  const dareText = document.getElementById("dare-text");
+  const drawDareBtn = document.getElementById("draw-dare-btn");
+  const completeDareBtn = document.getElementById("complete-dare-btn");
+  const dareDoneCountEl = document.getElementById("dare-done-count");
+  let dareDoneCount = Number(loadJSON(STORAGE_KEYS.dareDone, 0)) || 0;
+  let lastDareIdx = -1;
+
+  dareDoneCountEl.textContent = String(dareDoneCount);
+
+  drawDareBtn.addEventListener("click", () => {
+    let idx = Math.floor(Math.random() * DECEMBER_DARES.length);
+    if (idx === lastDareIdx) idx = (idx + 1) % DECEMBER_DARES.length;
+    lastDareIdx = idx;
+
+    const card = DECEMBER_DARES[idx];
+    dareDisplay.classList.add("is-flipping");
+    setTimeout(() => {
+      dareBadge.textContent = card.tag;
+      dareText.textContent = card.text;
+      dareDisplay.classList.remove("is-flipping");
+    }, 150);
+    playHolidayChime([587.33, 783.99, 987.77]);
+  });
+
+  completeDareBtn.addEventListener("click", () => {
+    dareDoneCount += 1;
+    saveJSON(STORAGE_KEYS.dareDone, dareDoneCount);
+    dareDoneCountEl.textContent = String(dareDoneCount);
+    playHolidayChime([523.25, 659.25, 783.99, 1046.5]);
+  });
+
+  // --- 30-Second Holiday Mini-Game (Catch the Falling Gifts) ---
+  const openGameBtn = document.getElementById("open-game-btn");
+  const openGameBtn2 = document.getElementById("open-game-btn-2");
+  const gameModal = document.getElementById("game-modal");
+  const gameCloseBtn = document.getElementById("game-close-btn");
+  const gameCanvas = document.getElementById("game-canvas");
+  const gCtx = gameCanvas.getContext("2d");
+  const gameScoreEl = document.getElementById("game-score");
+  const gameTimeEl = document.getElementById("game-time");
+  const gameBestEl = document.getElementById("game-best");
+  const gameBestInline = document.getElementById("game-best-inline");
+  const gameStartBtn = document.getElementById("game-start-btn");
+
+  let gameBest = Number(loadJSON(STORAGE_KEYS.gameBest, 0)) || 0;
+  let gameRunning = false;
+  let gameScore = 0;
+  let gameTimeLeft = 30;
+  let sleighX = gameCanvas.width / 2;
+  let fallingItems = [];
+  let gameCountdownTimer = null;
+  let gameSpawnTimer = null;
+  let gameAnimId = null;
+  const keysHeld = { left: false, right: false };
+
+  function syncBestScores() {
+    gameBestEl.textContent = String(gameBest);
+    gameBestInline.textContent = String(gameBest);
+  }
+  syncBestScores();
+
+  function drawIdleGameScreen(message = "Press 'Start 30s Round' to catch falling gifts!") {
+    gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+    gCtx.fillStyle = "#f7f3eb";
+    gCtx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+    gCtx.textAlign = "center";
+    gCtx.fillText(message, gameCanvas.width / 2, gameCanvas.height / 2);
+  }
+
+  function spawnFallingItem() {
+    const roll = Math.random();
+    const type = roll < 0.22 ? "coal" : roll < 0.42 ? "star" : "gift";
+    fallingItems.push({
+      x: 34 + Math.random() * (gameCanvas.width - 68),
+      y: -24,
+      speed: 2.3 + Math.random() * 2.4,
+      type,
+      emoji: type === "coal" ? "🪨" : type === "star" ? "⭐" : "🎁",
+      points: type === "coal" ? -15 : type === "star" ? 25 : 10
+    });
+  }
+
+  function stopMiniGame(showSummary = false) {
+    gameRunning = false;
+    clearInterval(gameCountdownTimer);
+    clearInterval(gameSpawnTimer);
+    cancelAnimationFrame(gameAnimId);
+    if (gameScore > gameBest) {
+      gameBest = gameScore;
+      saveJSON(STORAGE_KEYS.gameBest, gameBest);
+      syncBestScores();
+    }
+    if (showSummary) {
+      drawIdleGameScreen(`Time's up! Final Score: ${gameScore} (Best: ${gameBest})`);
+    }
+  }
+
+  function stepMiniGame() {
+    if (!gameRunning) return;
+
+    if (keysHeld.left) sleighX -= 7;
+    if (keysHeld.right) sleighX += 7;
+    sleighX = Math.max(46, Math.min(gameCanvas.width - 46, sleighX));
+
+    gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+    // Snow floor
+    gCtx.fillStyle = "rgba(248, 245, 239, 0.14)";
+    gCtx.fillRect(0, gameCanvas.height - 22, gameCanvas.width, 22);
+
+    // Sleigh
+    gCtx.font = "42px sans-serif";
+    gCtx.textAlign = "center";
+    gCtx.fillText("🛷", sleighX, gameCanvas.height - 26);
+
+    const catchY = gameCanvas.height - 54;
+    fallingItems = fallingItems.filter((item) => {
+      item.y += item.speed;
+      gCtx.font = "30px sans-serif";
+      gCtx.fillText(item.emoji, item.x, item.y);
+
+      if (Math.abs(item.x - sleighX) < 42 && item.y >= catchY && item.y <= gameCanvas.height - 16) {
+        gameScore = Math.max(0, gameScore + item.points);
+        gameScoreEl.textContent = String(gameScore);
+        if (item.points > 0) {
+          playHolidayChime(item.type === "star" ? [880, 1174.66] : [659.25]);
+        }
+        return false;
+      }
+      return item.y < gameCanvas.height + 24;
+    });
+
+    gameAnimId = requestAnimationFrame(stepMiniGame);
+  }
+
+  function startMiniGame() {
+    stopMiniGame(false);
+    gameScore = 0;
+    gameTimeLeft = 30;
+    fallingItems = [];
+    gameScoreEl.textContent = "0";
+    gameTimeEl.textContent = "30";
+    gameRunning = true;
+
+    spawnFallingItem();
+    gameSpawnTimer = setInterval(spawnFallingItem, 520);
+    gameCountdownTimer = setInterval(() => {
+      gameTimeLeft -= 1;
+      gameTimeEl.textContent = String(gameTimeLeft);
+      if (gameTimeLeft <= 0) {
+        stopMiniGame(true);
+      }
+    }, 1000);
+
+    stepMiniGame();
+  }
+
+  function openGameModal() {
+    gameModal.hidden = false;
+    drawIdleGameScreen();
+    gameStartBtn.focus();
+  }
+
+  function closeGameModal() {
+    stopMiniGame(false);
+    gameModal.hidden = true;
+  }
+
+  openGameBtn.addEventListener("click", openGameModal);
+  openGameBtn2.addEventListener("click", openGameModal);
+  gameCloseBtn.addEventListener("click", closeGameModal);
+  gameModal.querySelector("[data-close-game]").addEventListener("click", closeGameModal);
+  gameStartBtn.addEventListener("click", startMiniGame);
+
+  gameCanvas.addEventListener("pointermove", (e) => {
+    if (!gameRunning) return;
+    const rect = gameCanvas.getBoundingClientRect();
+    sleighX = ((e.clientX - rect.left) / rect.width) * gameCanvas.width;
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") keysHeld.left = true;
+    if (e.key === "ArrowRight") keysHeld.right = true;
+    if (e.key === "Escape") {
+      if (!cardStudioModal.hidden) closeCardStudio();
+      if (!gameModal.hidden) closeGameModal();
+    }
+  });
+
+  document.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft") keysHeld.left = false;
+    if (e.key === "ArrowRight") keysHeld.right = false;
+  });
 })();
